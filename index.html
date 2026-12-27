@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RG Traders | Free Live Trading Workshop</title>
+  <title>RG Traders | Free Live Trading & Risk Management Workshop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07090e;
-      --card: #0f131c;
-      --border: #1e2636;
+      --bg: #05070b;
+      --bg-soft: #0a0e16;
+      --card: #0f1420;
+      --card-hover: #141b2c;
+      --border: #1e293b;
       --primary: #10b981;
       --primary-hover: #059669;
-      --accent: #38bdf8;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
       --danger: #ef4444;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
     }
 
     * {
@@ -27,44 +30,60 @@
       font-family: 'Inter', sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
     }
 
-    .bg-grid {
+    /* Animated Candlestick Background Canvas */
+    #candleCanvas {
       position: fixed;
       inset: 0;
-      background-image: 
-        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.22;
       pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.08), transparent 45%),
+                  radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.07), transparent 45%),
+                  linear-gradient(to bottom, rgba(5,7,11,0.4), rgba(5,7,11,0.92));
       z-index: -1;
+      pointer-events: none;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 20px;
     }
 
+    /* Header */
     header {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 9, 14, 0.85);
-      backdrop-filter: blur(10px);
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      background: rgba(5, 7, 11, 0.82);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 50;
     }
 
     .nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
 
     .logo {
@@ -84,13 +103,14 @@
       background: rgba(16, 185, 129, 0.12);
       color: var(--primary);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
 
     .dot {
@@ -103,32 +123,72 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.2); }
+      50% { opacity: 0.35; transform: scale(1.25); }
     }
 
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-32px);
+      transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(32px);
+      transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Hero Section */
     .hero {
-      padding: 48px 0 64px;
+      padding: 56px 0 72px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 40px;
+      gap: 44px;
       align-items: center;
     }
 
     .hero-tag {
       display: inline-block;
       color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1px;
       text-transform: uppercase;
       margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     h1 {
-      font-size: 2.5rem;
-      line-height: 1.18;
+      font-size: 2.75rem;
+      line-height: 1.15;
       font-weight: 800;
       margin-bottom: 18px;
+      letter-spacing: -0.5px;
     }
 
     h1 span {
@@ -139,24 +199,24 @@
 
     .subtitle {
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       margin-bottom: 24px;
     }
 
     .event-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
+      gap: 10px;
+      margin-bottom: 26px;
     }
 
     .meta-pill {
-      background: var(--card);
+      background: rgba(15, 20, 32, 0.9);
       border: 1px solid var(--border);
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 0.88rem;
-      font-weight: 500;
+      font-weight: 600;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -170,7 +230,7 @@
 
     .highlights li {
       font-size: 0.95rem;
-      color: #d1d5db;
+      color: #e2e8f0;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -179,17 +239,18 @@
     .check {
       color: var(--primary);
       font-weight: 800;
-      margin-top: 1px;
     }
 
+    /* Form Card */
     .form-card {
-      background: var(--card);
+      background: rgba(15, 20, 32, 0.95);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 28px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
       position: relative;
       overflow: hidden;
+      backdrop-filter: blur(8px);
     }
 
     .form-card::before {
@@ -203,8 +264,8 @@
     }
 
     .form-title {
-      font-size: 1.35rem;
-      font-weight: 700;
+      font-size: 1.38rem;
+      font-weight: 800;
       margin-bottom: 6px;
     }
 
@@ -221,48 +282,47 @@
     label {
       display: block;
       font-size: 0.85rem;
-      font-weight: 500;
-      color: #d1d5db;
+      font-weight: 600;
+      color: #cbd5e1;
       margin-bottom: 6px;
     }
 
     input {
       width: 100%;
       padding: 13px 14px;
-      background: #07090e;
+      background: #06090f;
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
 
     .btn-submit {
       width: 100%;
       padding: 14px;
-      background: var(--primary);
-      color: #03150e;
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #02140d;
       border: none;
       border-radius: 10px;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      transition: transform 0.15s, box-shadow 0.2s;
       margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     }
 
     .btn-submit:hover {
-      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(16, 185, 129, 0.35);
       color: #fff;
-    }
-
-    .btn-submit:active {
-      transform: scale(0.99);
     }
 
     .btn-submit:disabled {
@@ -287,99 +347,357 @@
     .success-box {
       display: none;
       text-align: center;
-      padding: 16px 0;
-    }
-
-    .success-icon {
-      font-size: 2.5rem;
-      margin-bottom: 10px;
+      padding: 18px 0;
     }
 
     .btn-tg {
       display: inline-block;
       margin-top: 16px;
-      padding: 12px 22px;
+      padding: 12px 24px;
       background: #229ed9;
       color: #fff;
       text-decoration: none;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
     }
 
+    /* Section Styling */
     .section {
-      padding: 48px 0;
-      border-top: 1px solid var(--border);
+      padding: 68px 0;
+      border-top: 1px solid rgba(30, 41, 59, 0.75);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 42px;
+    }
+
+    .section-eyebrow {
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
     .section-title {
-      text-align: center;
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-bottom: 32px;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      gap: 22px;
     }
 
     .card {
-      background: var(--card);
+      background: rgba(15, 20, 32, 0.88);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+      border-radius: 16px;
+      padding: 26px;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     }
 
-    .card-num {
-      color: var(--primary);
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 8px;
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--card-hover);
+    }
+
+    .card-icon {
+      font-size: 1.7rem;
+      margin-bottom: 12px;
+      display: inline-block;
     }
 
     .card h3 {
-      font-size: 1.08rem;
-      margin-bottom: 8px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
-    .card p {
-      font-size: 0.9rem;
+    .card p, .card li {
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
+    .card ul {
+      list-style: none;
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .card ul li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: #cbd5e1;
+    }
+
+    /* Risk-to-Reward Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: rgba(15, 20, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th, td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      font-size: 0.94rem;
+    }
+
+    th {
+      background: rgba(10, 14, 22, 0.95);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.highlight-row {
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    tr.highlight-row td {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    .pill-green {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .pill-blue {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    /* Animated Quotes */
+    .quote-card {
+      background: linear-gradient(145deg, rgba(15, 20, 32, 0.95), rgba(10, 14, 22, 0.95));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .quote-text {
+      font-size: 1rem;
+      font-style: italic;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .quote-author {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .quote-role {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Mini Candle Visual Strip */
+    .candle-strip {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 14px;
+      height: 90px;
+      margin: 28px 0 8px;
+    }
+
+    .mini-candle {
+      position: relative;
+      width: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatCandle 2.6s ease-in-out infinite;
+    }
+
+    .mini-candle:nth-child(even) { animation-delay: 0.6s; }
+    .mini-candle:nth-child(3n) { animation-delay: 1.2s; }
+
+    .wick {
+      width: 2px;
+      height: 14px;
+      background: currentColor;
+    }
+
+    .body {
+      width: 14px;
+      border-radius: 3px;
+      background: currentColor;
+    }
+
+    .bull { color: var(--primary); }
+    .bear { color: var(--danger); }
+
+    @keyframes floatCandle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .cta-box h2 {
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 14px 30px;
+      background: var(--primary);
+      color: #02140d;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 32px 0;
+      padding: 36px 0 84px;
       margin-top: 24px;
       font-size: 0.8rem;
-      color: #6b7280;
+      color: #64748b;
       text-align: center;
     }
 
     footer p {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto 10px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+
+    /* Sticky Mobile Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 10, 16, 0.95);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      backdrop-filter: blur(10px);
+    }
+
+    .sticky-info {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .sticky-info span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--primary);
+    }
+
+    .sticky-cta {
+      background: var(--primary);
+      color: #02140d;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     @media (max-width: 860px) {
-      .hero {
+      .hero, .grid-2, .grid-3 {
         grid-template-columns: 1fr;
-        padding: 32px 0 44px;
       }
       h1 {
-        font-size: 1.9rem;
+        font-size: 2rem;
       }
-      .grid-3 {
-        grid-template-columns: 1fr;
+      .hero {
+        padding: 32px 0 48px;
+      }
+      .section {
+        padding: 48px 0;
       }
     }
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
+  <canvas id="candleCanvas"></canvas>
+  <div class="bg-overlay"></div>
 
   <header>
     <div class="container nav">
@@ -389,32 +707,34 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div>
+    <!-- HERO SECTION -->
+    <section class="hero" id="register">
+      <div class="reveal-left visible">
         <div class="hero-tag">Educational Trading Workshop</div>
         <h1>Master <span>Trend Confirmation</span> & Risk Management</h1>
         <p class="subtitle">
-          Sideways market mein baar-baar stop-loss hit ho raha hai? Is free live workshop mein seekho rule-based entries, discipline, aur proper 1:2 Risk-to-Reward setup.
+          Sideways market mein baar-baar stop-loss hit ho raha hai? Is free live workshop mein seekho rule-based entries, trading psychology, aur proper 1:2 Risk-to-Reward setup.
         </p>
 
         <div class="event-meta">
-          <div class="meta-pill">📅 Date: This Sunday</div>
-          <div class="meta-pill">⏰ Time: 7:00 PM IST</div>
+          <div class="meta-pill">📅 Sunday, 3 Jan 2027</div>
+          <div class="meta-pill">⏰ 11:30 AM IST</div>
           <div class="meta-pill">🎙️ Language: Hindi</div>
         </div>
 
         <ul class="highlights">
-          <li><span class="check">✓</span> Multi-timeframe trend alignment (1m/3m/5m/15m)</li>
-          <li><span class="check">✓</span> Sideways chop aur false signals ko kaise filter karein</li>
+          <li><span class="check">✓</span> Multi-timeframe trend alignment (1m / 3m / 5m / 15m)</li>
+          <li><span class="check">✓</span> Sideways chop aur false breakouts ko kaise filter karein</li>
           <li><span class="check">✓</span> Proper Stop-Loss placement aur 1:2 RR discipline</li>
           <li><span class="check">✓</span> NSE, MCX, Forex aur Crypto charts par live examples</li>
         </ul>
       </div>
 
-      <div class="form-card">
+      <!-- REGISTRATION CARD -->
+      <div class="form-card reveal-right visible">
         <div id="formContainer">
           <div class="form-title">Reserve Your Free Seat</div>
-          <p class="form-sub">Details bharein aur direct Telegram join karein — webinar link wahi milegi.</p>
+          <p class="form-sub">Details bharein aur direct Telegram join karein — private webinar link wahi milegi.</p>
 
           <form id="leadForm">
             <div class="input-group">
@@ -434,13 +754,13 @@
             </button>
 
             <p class="privacy-note">
-              🔒 Educational Session. Direct link sent on Telegram.
+              🔒 Strictly Educational Session. No Financial Advice.
             </p>
           </form>
         </div>
 
         <div id="successBox" class="success-box">
-          <div class="success-icon">🎉</div>
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">🎉</div>
           <h3 style="margin-bottom: 6px;">Seat Confirmed!</h3>
           <p style="font-size: 0.9rem; color: var(--muted);">
             Aapko Telegram par redirect kiya ja raha hai. Agar automatic open na ho to neeche button dabayein:
@@ -452,24 +772,182 @@
       </div>
     </section>
 
+    <!-- ANIMATED CANDLE STRIP + WHAT YOU'LL LEARN -->
     <section class="section">
-      <h2 class="section-title">What You Will Learn in This Live Session</h2>
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Workshop Curriculum</div>
+        <h2 class="section-title">Is Live Session Mein Aap Kya Seekhoge</h2>
+        <p class="section-desc">Koi shortcut nahi — sirf structured rule-based trading knowledge jo har market condition mein kaam aata hai.</p>
+
+        <div class="candle-strip">
+          <div class="mini-candle bull"><div class="wick"></div><div class="body" style="height:34px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bear"><div class="wick"></div><div class="body" style="height:22px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bull"><div class="wick"></div><div class="body" style="height:46px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bull"><div class="wick"></div><div class="body" style="height:30px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bear"><div class="wick"></div><div class="body" style="height:26px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bull"><div class="wick"></div><div class="body" style="height:54px;"></div><div class="wick"></div></div>
+          <div class="mini-candle bear"><div class="wick"></div><div class="body" style="height:20px;"></div><div class="wick"></div></div>
+        </div>
+      </div>
+
       <div class="grid-3">
-        <div class="card">
-          <div class="card-num">MODULE 01</div>
+        <div class="card reveal">
+          <div class="card-icon">📊</div>
           <h3>Market Structure & Trend</h3>
-          <p>Fake breakouts se bachne ke liye trend aur momentum confirmation ka simple rule-based framework.</p>
+          <p>Fake breakouts se bachne ke liye trend direction aur momentum confirmation ka simple rule-based framework.</p>
         </div>
-        <div class="card">
-          <div class="card-num">MODULE 02</div>
+        <div class="card reveal">
+          <div class="card-icon">🛡️</div>
           <h3>Risk & Position Sizing</h3>
-          <p>Har trade mein 0.5%–1% risk capping, breakeven SL shift, aur partial profit booking ki psychology.</p>
+          <p>Har trade mein 0.5%–1% risk capping, breakeven stop-loss shift, aur partial profit booking ki strategy.</p>
         </div>
-        <div class="card">
-          <div class="card-num">MODULE 03</div>
-          <h3>Avoiding Overtrading</h3>
-          <p>Din mein 1–2 quality setups par focus karna aur revenge ya emotional trading ko control karna.</p>
+        <div class="card reveal">
+          <div class="card-icon">🧠</div>
+          <h3>Discipline & Psychology</h3>
+          <p>Din mein sirf 1–2 quality setups par focus karna aur revenge ya emotional overtrading ko control karna.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- RISK-TO-REWARD & BREAKEVEN TABLE -->
+    <section class="section">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">The Math of Trading</div>
+        <h2 class="section-title">Risk-to-Reward & Breakeven Win Rate Table</h2>
+        <p class="section-desc">Trading mein har trade sahi hona zaroori nahi. Sahi Risk-to-Reward ratio samajh liya to 40% win rate par bhi discipline maintain rehta hai.</p>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>Risk : Reward</th>
+              <th>Breakeven Win Rate</th>
+              <th>Target Win Rate (Example)</th>
+              <th>10 Trades Result (1R Risk/Trade)</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">1 : 1</td>
+              <td class="mono">50.0%</td>
+              <td class="mono">50% (5W / 5L)</td>
+              <td class="mono">+5R − 5R = 0R</td>
+              <td><span class="pill-blue">Breakeven</span></td>
+            </tr>
+            <tr>
+              <td class="mono">1 : 1.5</td>
+              <td class="mono">40.0%</td>
+              <td class="mono">50% (5W / 5L)</td>
+              <td class="mono">+7.5R − 5R = +2.5R</td>
+              <td><span class="pill-green">Positive Edge</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="mono">1 : 2 ⭐</td>
+              <td class="mono">33.3%</td>
+              <td class="mono">50% (5W / 5L)</td>
+              <td class="mono">+10R − 5R = +5R</td>
+              <td><span class="pill-green">Sweet Spot</span></td>
+            </tr>
+            <tr>
+              <td class="mono">1 : 3</td>
+              <td class="mono">25.0%</td>
+              <td class="mono">40% (4W / 6L)</td>
+              <td class="mono">+12R − 6R = +6R</td>
+              <td><span class="pill-green">Strong RR</span></td>
+            </tr>
+            <tr>
+              <td class="mono">1 : 4</td>
+              <td class="mono">20.0%</td>
+              <td class="mono">30% (3W / 7L)</td>
+              <td class="mono">+12R − 7R = +5R</td>
+              <td><span class="pill-green">High Reward</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 12px;">
+        *Educational math illustration only. Excludes brokerage, slippage, and taxes. Actual market outcomes vary.
+      </p>
+    </section>
+
+    <!-- TRADER KYA HAI & KYA KAR SAKTA HAI -->
+    <section class="section">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Mindset & Reality</div>
+        <h2 class="section-title">Ek Trader Kya Hai — Aur Kya Kar Sakta Hai?</h2>
+        <p class="section-desc">Trading gambling nahi hai; yeh probability, patience aur risk management ki ek skill hai.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card reveal-left">
+          <div class="card-icon">🎯</div>
+          <h3>Ek Disciplined Trader Kya Hai?</h3>
+          <ul>
+            <li><span>•</span> <strong>Risk Manager:</strong> Trade lene se pehle profit nahi, apna maximum loss calculate karta hai.</li>
+            <li><span>•</span> <strong>Rule Follower:</strong> Emotions ya rumors ke bajaye apne tested setup ka wait karta hai.</li>
+            <li><span>•</span> <strong>Student of the Market:</strong> Har trade ka journal banata hai aur apni galtiyon se seekhta hai.</li>
+            <li><span>•</span> <strong>Patient Executor:</strong> No-trade zone mein shaant baithna bhi ek winning decision manta hai.</li>
+          </ul>
+        </div>
+
+        <div class="card reveal-right">
+          <div class="card-icon">🚀</div>
+          <h3>Sahi Skill Se Trader Kya Kar Sakta Hai?</h3>
+          <ul>
+            <li><span>•</span> <strong>Process Build Karna:</strong> Ek repeatable system develop kar sakta hai jismein guesswork kam ho.</li>
+            <li><span>•</span> <strong>Emotional Control:</strong> Market ke up-down mein panic aur greed ko manage karna seekhta hai.</li>
+            <li><span>•</span> <strong>Multiple Markets Samajhna:</strong> Price action aur risk rules ko NSE, MCX, Forex aur Crypto charts par apply kar sakta hai.</li>
+            <li><span>•</span> <strong>Time Discipline:</strong> Poora din screen par chipke rehne ke bajaye specific trading session mein kaam karta hai.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ICONIC QUOTES & SUCCESSFUL TRADERS LESSONS -->
+    <section class="section">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Wisdom From Legends</div>
+        <h2 class="section-title">Duniya Ke Successful Traders Kya Kehte Hain</h2>
+        <p class="section-desc">Bade traders ne ek hi cheez par sabse zyada focus kiya: Capital protection aur unbreakable discipline.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="quote-card reveal">
+          <p class="quote-text">"The most important rule of trading is to play great defense, not great offense. Every day I assume every position I have is wrong."</p>
+          <div class="quote-author">Paul Tudor Jones</div>
+          <div class="quote-role">Legendary Macro Trader & Hedge Fund Founder</div>
+        </div>
+
+        <div class="quote-card reveal">
+          <p class="quote-text">"Trading is not about being right; it's about making good decisions based on probabilities and managing your risk consistently."</p>
+          <div class="quote-author">Mark Douglas</div>
+          <div class="quote-role">Author of 'Trading in the Zone'</div>
+        </div>
+
+        <div class="quote-card reveal">
+          <p class="quote-text">"The goal of a successful trader is to make the best trades. Money is secondary."</p>
+          <div class="quote-author">Dr. Alexander Elder</div>
+          <div class="quote-role">Trading Educator & Author of 'Trading for a Living'</div>
+        </div>
+
+        <div class="quote-card reveal">
+          <p class="quote-text">"In investing and trading, pain plus reflection equals progress. Keep a journal and review your mistakes honestly."</p>
+          <div class="quote-author">Ray Dalio</div>
+          <div class="quote-role">Founder, Bridgewater Associates</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section">
+      <div class="cta-box reveal">
+        <h2>Apni Trading Journey Ko Structured Banao</h2>
+        <p style="color: var(--muted); max-width: 600px; margin: 0 auto;">
+          Sunday, 3 Jan 2027 • Morning 11:30 AM IST — Live Hindi Educational Workshop. Seats limited hain, abhi register karke Telegram group join karein.
+        </p>
+        <a href="#register" class="cta-btn">Reserve My Free Seat Now ↑</a>
       </div>
     </section>
   </main>
@@ -477,16 +955,26 @@
   <footer>
     <div class="container">
       <p>
-        <strong>Risk Disclosure & Disclaimer:</strong> RG Traders is strictly an educational platform. We are not SEBI-registered investment advisors. All content shared in this workshop is for educational and informational purposes only and does not constitute financial advice, tips, or guaranteed returns. Trading in financial markets involves substantial risk.
+        <strong>Risk Disclosure & Disclaimer:</strong> RG Traders is strictly an educational platform. We are not SEBI-registered investment advisors. All content shared in this workshop and on this website is for educational and informational purposes only and does not constitute financial advice, stock tips, or guaranteed returns. Trading in financial markets involves substantial risk of loss.
       </p>
-      <p>© 2026 RG Traders • Contact: rgtradersfxofficial@gmail.com</p>
+      <p>© 2026–2027 RG Traders • Contact: rgtradersfxofficial@gmail.com</p>
     </div>
   </footer>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="sticky-bar">
+    <div class="sticky-info">
+      Sunday, 3 Jan 2027 • 11:30 AM IST
+      <span>● FREE Live Hindi Workshop</span>
+    </div>
+    <a href="#register" class="sticky-cta">Register Free ↑</a>
+  </div>
 
   <script>
     const TELEGRAM_LINK = "https://t.me/+i_KPps2HYvs0MDRl";
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrHmk5vXroIxavvby6yspYBoyZ5xmSgBHkfKMn7pCKYuRmyYcpTyYCf7kbK20H2BGE6g/exec";
 
+    // Form Submission
     const form = document.getElementById("leadForm");
     const submitBtn = document.getElementById("submitBtn");
     const errorMsg = document.getElementById("errorMsg");
@@ -541,6 +1029,103 @@
         window.location.href = TELEGRAM_LINK;
       }, 1200);
     });
+
+    // Smooth Scroll Reveal Animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll(".reveal, .reveal-left, .reveal-right").forEach((el) => {
+      observer.observe(el);
+    });
+
+    // Animated Candlestick Canvas Background
+    const canvas = document.getElementById("candleCanvas");
+    const ctx = canvas.getContext("2d");
+    let candles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initCandles();
+    }
+
+    function initCandles() {
+      candles = [];
+      const count = Math.floor(canvas.width / 26);
+      let y = canvas.height * 0.55;
+      for (let i = 0; i < count + 5; i++) {
+        const change = (Math.random() - 0.48) * 34;
+        const open = y;
+        const close = Math.max(120, Math.min(canvas.height - 120, y + change));
+        const high = Math.min(open, close) - Math.random() * 18;
+        const low = Math.max(open, close) + Math.random() * 18;
+        candles.push({
+          x: i * 26,
+          open,
+          close,
+          high,
+          low,
+          targetClose: close,
+          speed: 0.25 + Math.random() * 0.25
+        });
+        y = close;
+      }
+    }
+
+    function drawCandles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Faint grid
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.lineWidth = 1;
+      for (let y = 0; y < canvas.height; y += 60) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      candles.forEach((c) => {
+        c.x -= c.speed;
+        const isBull = c.close < c.open;
+        const color = isBull ? "#10b981" : "#ef4444";
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(c.x + 6, c.high);
+        ctx.lineTo(c.x + 6, c.low);
+        ctx.stroke();
+
+        // Body
+        ctx.fillStyle = color;
+        const top = Math.min(c.open, c.close);
+        const h = Math.max(4, Math.abs(c.close - c.open));
+        ctx.fillRect(c.x, top, 12, h);
+
+        if (c.x < -20) {
+          const last = candles.reduce((prev, cur) => (cur.x > prev.x ? cur : prev), candles[0]);
+          const change = (Math.random() - 0.48) * 34;
+          c.x = last.x + 26;
+          c.open = last.close;
+          c.close = Math.max(120, Math.min(canvas.height - 120, c.open + change));
+          c.high = Math.min(c.open, c.close) - Math.random() * 18;
+          c.low = Math.max(c.open, c.close) + Math.random() * 18;
+        }
+      });
+
+      requestAnimationFrame(drawCandles);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    drawCandles();
   </script>
 </body>
 </html>
