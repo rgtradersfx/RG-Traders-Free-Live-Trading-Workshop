@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RG Traders | Free Live Trading Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090e;
+      --card: #0f131c;
+      --border: #1e2636;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 14, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+
+    .hero {
+      padding: 48px 0 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .meta-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .highlights {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .highlights li {
+      font-size: 0.95rem;
+      color: #d1d5db;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check {
+      color: var(--primary);
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .form-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #03150e;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .privacy-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .success-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .btn-tg {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 22px;
+      background: #229ed9;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .section {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .card-num {
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    footer p {
+      max-width: 820px;
+      margin: 0 auto 10px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 0 44px;
+      }
+      h1 {
+        font-size: 1.9rem;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="container nav">
+      <div class="logo">RG <span>TRADERS</span></div>
+      <div class="badge-live"><span class="dot"></span> FREE LIVE SESSION</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-tag">Educational Trading Workshop</div>
+        <h1>Master <span>Trend Confirmation</span> & Risk Management</h1>
+        <p class="subtitle">
+          Sideways market mein baar-baar stop-loss hit ho raha hai? Is free live workshop mein seekho rule-based entries, discipline, aur proper 1:2 Risk-to-Reward setup.
+        </p>
+
+        <div class="event-meta">
+          <div class="meta-pill">📅 Date: This Sunday</div>
+          <div class="meta-pill">⏰ Time: 7:00 PM IST</div>
+          <div class="meta-pill">🎙️ Language: Hindi</div>
+        </div>
+
+        <ul class="highlights">
+          <li><span class="check">✓</span> Multi-timeframe trend alignment (1m/3m/5m/15m)</li>
+          <li><span class="check">✓</span> Sideways chop aur false signals ko kaise filter karein</li>
+          <li><span class="check">✓</span> Proper Stop-Loss placement aur 1:2 RR discipline</li>
+          <li><span class="check">✓</span> NSE, MCX, Forex aur Crypto charts par live examples</li>
+        </ul>
+      </div>
+
+      <div class="form-card">
+        <div id="formContainer">
+          <div class="form-title">Reserve Your Free Seat</div>
+          <p class="form-sub">Details bharein aur direct Telegram join karein — webinar link wahi milegi.</p>
+
+          <form id="leadForm">
+            <div class="input-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" placeholder="Aapka poora naam" required />
+            </div>
+
+            <div class="input-group">
+              <label for="phone">WhatsApp / Mobile Number</label>
+              <input type="tel" id="phone" placeholder="10-digit mobile number" maxlength="10" required />
+            </div>
+
+            <div id="errorMsg" class="error-msg">Please enter a valid 10-digit mobile number.</div>
+
+            <button type="submit" id="submitBtn" class="btn-submit">
+              Join Free Webinar via Telegram →
+            </button>
+
+            <p class="privacy-note">
+              🔒 Educational Session. Direct link sent on Telegram.
+            </p>
+          </form>
+        </div>
+
+        <div id="successBox" class="success-box">
+          <div class="success-icon">🎉</div>
+          <h3 style="margin-bottom: 6px;">Seat Confirmed!</h3>
+          <p style="font-size: 0.9rem; color: var(--muted);">
+            Aapko Telegram par redirect kiya ja raha hai. Agar automatic open na ho to neeche button dabayein:
+          </p>
+          <a id="manualTgLink" href="https://t.me/+i_KPps2HYvs0MDRl" class="btn-tg" target="_blank" rel="noopener">
+            Open Telegram Group →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">What You Will Learn in This Live Session</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">MODULE 01</div>
+          <h3>Market Structure & Trend</h3>
+          <p>Fake breakouts se bachne ke liye trend aur momentum confirmation ka simple rule-based framework.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">MODULE 02</div>
+          <h3>Risk & Position Sizing</h3>
+          <p>Har trade mein 0.5%–1% risk capping, breakeven SL shift, aur partial profit booking ki psychology.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">MODULE 03</div>
+          <h3>Avoiding Overtrading</h3>
+          <p>Din mein 1–2 quality setups par focus karna aur revenge ya emotional trading ko control karna.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>Risk Disclosure & Disclaimer:</strong> RG Traders is strictly an educational platform. We are not SEBI-registered investment advisors. All content shared in this workshop is for educational and informational purposes only and does not constitute financial advice, tips, or guaranteed returns. Trading in financial markets involves substantial risk.
+      </p>
+      <p>© 2026 RG Traders • Contact: rgtradersfxofficial@gmail.com</p>
+    </div>
+  </footer>
+
+  <script>
+    const TELEGRAM_LINK = "https://t.me/+i_KPps2HYvs0MDRl";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrHmk5vXroIxavvby6yspYBoyZ5xmSgBHkfKMn7pCKYuRmyYcpTyYCf7kbK20H2BGE6g/exec";
+
+    const form = document.getElementById("leadForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const formContainer = document.getElementById("formContainer");
+    const successBox = document.getElementById("successBox");
+    const manualTgLink = document.getElementById("manualTgLink");
+
+    manualTgLink.href = TELEGRAM_LINK;
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      errorMsg.style.display = "none";
+
+      const name = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.replace(/\D/g, "");
+
+      if (name.length < 2) {
+        errorMsg.textContent = "Please enter your valid name.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      if (phone.length !== 10) {
+        errorMsg.textContent = "Please enter a valid 10-digit mobile number.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving & Redirecting...";
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            phone,
+            timestamp: new Date().toISOString(),
+            source: "Webinar Landing Page"
+          })
+        });
+      } catch (err) {
+        console.log("Sheet save skipped:", err);
+      }
+
+      formContainer.style.display = "none";
+      successBox.style.display = "block";
+
+      setTimeout(() => {
+        window.location.href = TELEGRAM_LINK;
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
